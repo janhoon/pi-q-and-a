@@ -1,6 +1,6 @@
 # pi-q-and-a
 
-A [Pi](https://github.com/earendil-works/pi-coding-agent) extension that lets agents ask **one multiple-choice question at a time** in the terminal, with **inline answer editing** before the response is sent back.
+A [Pi](https://github.com/earendil-works/pi-coding-agent) package that adds an **`ask_user` tool**: one multiple-choice question at a time in the terminal, with **inline answer editing** before the response is sent back.
 
 Instead of forcing a rigid pick-or-type flow, users can highlight an option, refine the text in place, and commit when ready. Agents get structured metadata about what was chosen and whether the answer was edited.
 
@@ -29,34 +29,47 @@ This extension adds a TUI where:
 
 ## Installation
 
-### Option A — clone into a project
+### Recommended — install as a Pi package
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/pi-q-and-a.git
+# Global (available in all projects)
+pi install git:github.com/janhoon/pi-q-and-a@v0.1.0
+
+# Project-local (shared via .pi/settings.json)
+pi install -l git:github.com/janhoon/pi-q-and-a@v0.1.0
+```
+
+After installing, start Pi and run `/tools` to enable **ask_user**.
+
+### Try without installing
+
+```bash
+pi -e git:github.com/janhoon/pi-q-and-a
+```
+
+The `-e` flag loads the package for the current session only.
+
+### Local development checkout
+
+```bash
+git clone https://github.com/janhoon/pi-q-and-a.git
 cd pi-q-and-a
+npm install
+pi install .
 pi
 ```
 
-Pi loads extensions from `.pi/extensions/` automatically when you start from this directory.
-
-### Option B — copy into an existing project
+Or load the extension directly:
 
 ```bash
-mkdir -p /path/to/your/project/.pi/extensions/ask_user
-cp .pi/extensions/ask_user/index.ts /path/to/your/project/.pi/extensions/ask_user/
-```
-
-Then start Pi from that project directory (or run `/reload`).
-
-### Option C — load explicitly
-
-```bash
-pi -e .pi/extensions/ask_user/index.ts
+pi -e ./extensions/ask_user/index.ts
 ```
 
 ## Enable the tool
 
-1. Start Pi from the project directory.
+New tools are disabled by default. After installation:
+
+1. Start Pi (or run `/reload` if already running).
 2. Run `/tools` and enable **ask_user**.
 3. Ask your agent to use it when it needs a decision from you.
 
@@ -112,13 +125,35 @@ When you switch options with ↑↓, each option keeps its own draft. Edited opt
 ## Project layout
 
 ```
-.pi/extensions/ask_user/index.ts   # Extension entry point
-README.md                          # This file
+extensions/ask_user/index.ts   # Extension entry point
+package.json                   # Pi package manifest
+tsconfig.json                  # TypeScript config for IDE/typecheck
+README.md
+LICENSE
 ```
 
 ## Development
 
-The extension is a single TypeScript file registered with Pi's extension API. After editing `index.ts`, run `/reload` in Pi to pick up changes.
+1. Clone the repo and run `npm install` (installs peer deps for IDE support).
+2. Edit `extensions/ask_user/index.ts`.
+3. Run `/reload` in Pi to pick up changes.
+
+To test from the repo root:
+
+```bash
+pi -e .
+```
+
+## Publishing
+
+Tag releases so `pi install git:...@vX.Y.Z` pins cleanly:
+
+```bash
+git tag v0.1.0
+git push origin v0.1.0
+```
+
+To publish to npm, set the package name in `package.json` and run `npm publish`. Users can then install with `pi install npm:pi-q-and-a`.
 
 ## Roadmap
 
